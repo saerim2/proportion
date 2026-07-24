@@ -913,7 +913,7 @@
         for (let xValue = -9; xValue <= 9; xValue++) {
           if (xValue === 0) continue;
           const label = createSvgElement("text", {
-            x: toSvgX(xValue), y: originY + 12, class: "tick-label x-label"
+            x: toSvgX(xValue), y: originY + 6, class: "tick-label x-label"
           });
           label.textContent = xValue;
           svg.appendChild(label);
@@ -922,26 +922,26 @@
         for (let yValue = -9; yValue <= 9; yValue++) {
           if (yValue === 0) continue;
           const label = createSvgElement("text", {
-            x: originX - 10, y: toSvgY(yValue), class: "tick-label y-label"
+            x: originX - 5, y: toSvgY(yValue), class: "tick-label y-label"
           });
           label.textContent = yValue;
           svg.appendChild(label);
         }
 
         const originLabel = createSvgElement("text", {
-          x: originX - 8, y: originY + 10, class: "origin-label"
+          x: originX - 4, y: originY + 5, class: "origin-label"
         });
         originLabel.textContent = "O";
         svg.appendChild(originLabel);
 
         const xAxisName = createSvgElement("text", {
-          x: planeRight - 15, y: originY + 22, class: "axis-name", "text-anchor": "middle"
+          x: planeRight - 8, y: originY + 18, class: "axis-name", "text-anchor": "middle"
         });
         xAxisName.textContent = "x";
         svg.appendChild(xAxisName);
 
         const yAxisName = createSvgElement("text", {
-          x: originX - 18, y: planeTop + 20, class: "axis-name", "text-anchor": "middle"
+          x: originX - 9, y: planeTop + 10, class: "axis-name", "text-anchor": "middle"
         });
         yAxisName.textContent = "y";
         svg.appendChild(yAxisName);
