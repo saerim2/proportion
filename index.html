@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>반비례 그래프를 보여줘!</title>
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ink: #20223a;
+      --grid: #dddddd;
+      --border: #cfcfcf;
+      --blue: #4f7df3;
+      --curve: #f05678;
+      --panel: #ffffff;
+      --muted: #777a91;
+
+      --lavender: #8b74e8;
+      --lavender-dark: #6f56d9;
+      --lavender-soft: #eeeaff;
+      --pink: #ff7895;
+      --pink-soft: #fff0f5;
+      --mint: #42bfae;
+      --mint-soft: #e7faf6;
+      --yellow: #f4b942;
+      --yellow-soft: #fff8dd;
+      --slate: #596078;
+
+      --card-shadow:
+        0 18px 40px rgba(73, 59, 123, 0.10),
+        0 4px 12px rgba(73, 59, 123, 0.07);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      position: relative;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 8% 8%, rgba(255, 196, 213, 0.56), transparent 24%),
+        radial-gradient(circle at 94% 12%, rgba(190, 232, 255, 0.58), transparent 27%),
+        radial-gradient(circle at 88% 86%, rgba(201, 245, 229, 0.68), transparent 24%),
+        linear-gradient(145deg, #fffafd 0%, #f7f5ff 48%, #f3fbff 100%);
+      color: var(--ink);
+      font-family:
+        "Pretendard",
+        "SUIT",
+        "Noto Sans KR",
+        "Apple SD Gothic Neo",
+        "Malgun Gothic",
+        sans-serif;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 999px;
+      filter: blur(1px);
+      opacity: 0.7;
+    }
+
+    body::before {
+      width: 230px;
+      height: 230px;
+      left: -95px;
+      bottom: 8%;
+      background: rgba(185, 170, 255, 0.27);
+    }
+
+    body::after {
+      width: 185px;
+      height: 185px;
+      right: -65px;
+      top: 38%;
+      background: rgba(255, 190, 128, 0.20);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(98vw, 1180px);
+      margin: 0 auto;
+      padding: 30px 16px 58px;
+    }
+
+    h1 {
+      position: relative;
+      width: fit-content;
+      margin: 0 auto 18px;
+      padding: 0 18px 8px;
+      text-align: center;
+      font-size: clamp(30px, 4vw, 44px);
+      line-height: 1.25;
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      color: #5f4acb;
+      text-shadow: 0 3px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    h1::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: 0;
+      height: 7px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ffc5d4, #c9bcff, #a9e8dd);
+      opacity: 0.9;
+    }
+
+    .formula-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px 16px;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto 24px;
+      padding: 15px 24px;
+      border: 1px solid rgba(139, 116, 232, 0.20);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 10px 26px rgba(96, 75, 161, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .formula {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #342f58;
+      font-family: "Times New Roman", Times, serif;
+      font-size: clamp(29px, 4vw, 40px);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .fraction {
+      display: inline-grid;
+      grid-template-rows: auto 2px auto;
+      align-items: center;
+      min-width: 92px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .fraction-line {
+      height: 2px;
+      border-radius: 99px;
+      background: #342f58;
+    }
+
+    .numerator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px 5px;
+      font-style: normal;
+    }
+
+    .denominator {
+      padding-top: 4px;
+      font-style: italic;
+    }
+
+    .parenthesis {
+      color: #665a97;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 36px;
+      line-height: 1;
+    }
+
+    #constantInput {
+      width: 68px;
+      height: 40px;
+      border: 2px solid #cfc6f6;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff, #faf8ff);
+      color: #4e3eaa;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      outline: none;
+      box-shadow: inset 0 1px 4px rgba(85, 62, 160, 0.06);
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    #constantInput:hover {
+      border-color: #b5a6f0;
+    }
+
+    #constantInput:focus {
+      border-color: var(--lavender);
+      box-shadow:
+        0 0 0 4px rgba(139, 116, 232, 0.16),
+        inset 0 1px 4px rgba(85, 62, 160, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .input-hint {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.78;
+    }
+
+    .content-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 760px) minmax(310px, 350px);
+      gap: 22px;
+      align-items: start;
+      justify-content: center;
+    }
+
+    .plane-card {
+      padding: 14px;
+      border: 1px solid rgba(117, 100, 193, 0.13);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--card-shadow);
+    }
+
+    .plane-wrap {
+      width: 100%;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #ffffff;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+    }
+
+    /* 좌표평면 자체의 선·점·곡선 표현은 기존 값 유지 */
+    .grid-line {
+      stroke: var(--grid);
+      stroke-width: 1;
+    }
+
+    .axis {
+      stroke: #111111;
+      stroke-width: 2.8;
+    }
+
+    .tick-label {
+      fill: #111111;
+      font-size: 12px;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .x-label {
+      text-anchor: middle;
+      dominant-baseline: hanging;
+    }
+
+    .y-label {
+      text-anchor: end;
+      dominant-baseline: middle;
+    }
+
+    .origin-label {
+      fill: #111111;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 15px;
+      font-style: normal;
+      text-anchor: end;
+      dominant-baseline: hanging;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .axis-name {
+      fill: #111111;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 19px;
+      font-style: italic;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .plane-border {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+
+    .graph-point {
+      fill: var(--blue);
+      stroke: #ffffff;
+      stroke-width: 1.2;
+    }
+
+    .curve-path {
+      fill: none;
+      stroke: var(--curve);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .control-panel {
+      padding: 18px;
+      border: 1px solid rgba(117, 100, 193, 0.13);
+      border-radius: 26px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(250, 248, 255, 0.96));
+      box-shadow: var(--card-shadow);
+    }
+
+    .top-buttons,
+    .bottom-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    button {
+      position: relative;
+      min-height: 48px;
+      overflow: hidden;
+      border: 0;
+      border-radius: 15px;
+      padding: 11px 12px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow:
+        0 6px 0 rgba(52, 47, 88, 0.12),
+        0 10px 18px rgba(67, 55, 119, 0.10);
+      transition:
+        transform 0.16s ease,
+        box-shadow 0.16s ease,
+        filter 0.16s ease;
+    }
+
+    button::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0.24),
+        transparent 42%
+      );
+      pointer-events: none;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: saturate(1.06) brightness(1.02);
+      box-shadow:
+        0 8px 0 rgba(52, 47, 88, 0.10),
+        0 14px 22px rgba(67, 55, 119, 0.13);
+    }
+
+    button:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 2px 0 rgba(52, 47, 88, 0.13),
+        0 5px 10px rgba(67, 55, 119, 0.10);
+    }
+
+    button:focus-visible {
+      outline: 4px solid rgba(139, 116, 232, 0.22);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      filter: grayscale(0.18);
+      transform: none;
+    }
+
+    #plotButton {
+      background: linear-gradient(135deg, #6f8df5, #7d69df);
+    }
+
+    #resetButton {
+      background: linear-gradient(135deg, #7a8299, #5d6479);
+    }
+
+    #autoButton {
+      background: linear-gradient(135deg, #47c7ad, #279b91);
+    }
+
+    #completeButton {
+      background: linear-gradient(135deg, #ff809b, #ea5579);
+    }
+
+    #plotButton::before,
+    #resetButton::before,
+    #autoButton::before,
+    #completeButton::before {
+      display: inline-block;
+      margin-right: 7px;
+      font-weight: 900;
+    }
+
+    #plotButton::before {
+      content: "●";
+      font-size: 12px;
+    }
+
+    #resetButton::before {
+      content: "↻";
+      font-size: 18px;
+      vertical-align: -1px;
+    }
+
+    #autoButton::before {
+      content: "▶";
+      font-size: 11px;
+    }
+
+    #completeButton::before {
+      content: "✓";
+      font-size: 16px;
+    }
+
+    .sequence-title {
+      position: relative;
+      width: fit-content;
+      margin: 21px 0 11px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--lavender-soft);
+      color: #5945b7;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .sequence-title::before {
+      content: "✦";
+      margin-right: 6px;
+      color: #ff7996;
+    }
+
+    .sequence-box {
+      height: 318px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 35px;
+      align-content: start;
+      column-gap: 8px;
+      border: 1.5px solid #ddd7f5;
+      border-radius: 16px;
+      background:
+        linear-gradient(180deg, #ffffff 0%, #fbfaff 100%);
+      padding: 9px;
+      box-shadow: inset 0 2px 8px rgba(89, 69, 183, 0.04);
+      scrollbar-color: #c9bdf2 transparent;
+      scrollbar-width: thin;
+    }
+
+    .sequence-box::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .sequence-box::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sequence-box::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background: #c9bdf2;
+      background-clip: padding-box;
+    }
+
+    .sequence-empty {
+      display: flex;
+      grid-column: 1 / -1;
+      min-height: 292px;
+      align-items: center;
+      justify-content: center;
+      color: #aaa2c4;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.65;
+    }
+
+    /* 순서쌍과 분수의 구조·표현 방식은 기존 그대로 유지 */
+    .sequence-item {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      align-items: center;
+      min-height: 35px;
+      border-bottom: 1px dashed #e7e2f6;
+      color: #36344c;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .sequence-item:last-child {
+      border-bottom: 0;
+    }
+
+    .sequence-number {
+      color: #958caf;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .sequence-value {
+      padding-left: 3px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .coordinate-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    .compact-fraction {
+      display: inline-grid;
+      grid-template-rows: auto 1px auto;
+      min-width: 18px;
+      margin: 0 1px;
+      vertical-align: middle;
+      text-align: center;
+      line-height: 1;
+      font-size: 12px;
+    }
+
+    .compact-fraction .fraction-bar {
+      height: 1px;
+      margin: 1px 0;
+      background: currentColor;
+    }
+
+    .compact-fraction .fraction-num,
+    .compact-fraction .fraction-den {
+      padding: 0 2px;
+    }
+
+    .bottom-buttons {
+      margin-top: 13px;
+    }
+
+    .message {
+      min-height: 48px;
+      margin-top: 14px;
+      padding: 11px 13px;
+      border: 1px solid #e8e3f6;
+      border-radius: 14px;
+      background: #faf9ff;
+      color: #5b5d72;
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.55;
+    }
+
+    .message::before {
+      content: "💡";
+      margin-right: 6px;
+    }
+
+    .message.error {
+      border-color: #ffd2dc;
+      background: var(--pink-soft);
+      color: #c83e62;
+    }
+
+    .message.error::before {
+      content: "!";
+      display: inline-grid;
+      width: 18px;
+      height: 18px;
+      place-items: center;
+      border-radius: 50%;
+      background: #f26787;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .message.success {
+      border-color: #caeee7;
+      background: var(--mint-soft);
+      color: #247f75;
+    }
+
+    .message.success::before {
+      content: "✓";
+      display: inline-grid;
+      width: 18px;
+      height: 18px;
+      place-items: center;
+      border-radius: 50%;
+      background: #42bfae;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .rounding-note {
+      margin: 10px 2px 0;
+      color: #8a879b;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    .creator-credit {
+      position: fixed;
+      right: 12px;
+      bottom: 10px;
+      z-index: 20;
+      padding: 5px 9px;
+      border: 1px solid rgba(139, 116, 232, 0.16);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.74);
+      color: #746a91;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      opacity: 0.78;
+      box-shadow: 0 4px 12px rgba(73, 59, 123, 0.07);
+      backdrop-filter: blur(5px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @media (max-width: 920px) {
+      .app {
+        padding-top: 22px;
+      }
+
+      .content-layout {
+        grid-template-columns: minmax(0, 760px);
+      }
+
+      .control-panel {
+        width: min(100%, 760px);
+        margin: 0 auto;
+      }
+
+      .sequence-box {
+        height: 318px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: 100%;
+        padding-inline: 10px;
+      }
+
+      h1 {
+        font-size: 29px;
+      }
+
+      .formula-area {
+        width: 100%;
+        padding: 13px 14px;
+        border-radius: 18px;
+      }
+
+      .plane-card {
+        padding: 8px;
+        border-radius: 20px;
+      }
+
+      .control-panel {
+        padding: 14px;
+        border-radius: 20px;
+      }
+
+      button {
+        min-height: 46px;
+        border-radius: 13px;
+        font-size: 14px;
+      }
+
+      .creator-credit {
+        right: 7px;
+        bottom: 6px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>반비례 그래프를 보여줘!</h1>
+
+    <section class="formula-area" aria-label="반비례 식 입력">
+      <div class="formula">
+        <span>y =</span>
+        <span class="fraction" aria-label="입력한 수를 x로 나눈 식">
+          <span class="numerator">
+            <span class="parenthesis">(</span>
+            <input id="constantInput" type="number" min="-50" max="50" step="1" inputmode="numeric" aria-label="분자에 들어갈 수" />
+            <span class="parenthesis">)</span>
+          </span>
+          <span class="fraction-line"></span>
+          <span class="denominator">x</span>
+        </span>
+      </div>
+      <span class="input-hint">−50부터 50까지 입력 · 0은 반비례가 아닙니다</span>
+    </section>
+
+    <section class="content-layout">
+      <div class="plane-card">
+        <div class="plane-wrap">
+          <svg id="coordinatePlane" viewBox="0 0 760 760" role="img" aria-label="-10부터 10까지의 좌표평면과 반비례 그래프"></svg>
+        </div>
+      </div>
+
+      <aside class="control-panel">
+        <div class="top-buttons">
+          <button id="plotButton" type="button">점 찍기</button>
+          <button id="resetButton" type="button">초기화</button>
+        </div>
+
+        <h2 class="sequence-title">찍은 점의 순서쌍</h2>
+        <div id="sequenceBox" class="sequence-box" aria-live="polite">
+          <div class="sequence-empty">식을 완성한 뒤<br />점 찍기 또는 자동을 눌러주세요.</div>
+        </div>
+
+        <div class="bottom-buttons">
+          <button id="autoButton" type="button">자동</button>
+          <button id="completeButton" type="button">완성</button>
+        </div>
+
+        <div id="message" class="message">정수 좌표를 먼저 표시한 뒤, 곡선의 길이를 기준으로 점이 고르게 퍼지도록 찍습니다.</div>
+        <p class="rounding-note">점은 곡선의 길이를 기준으로 고르게 배치되며, 모든 순서쌍은 식을 정확히 만족하는 기약분수로 표시합니다.</p>
+      </aside>
+    </section>
+  </main>
+
+  <div class="creator-credit">Made by SD MoonT</div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const svg = document.getElementById("coordinatePlane");
+      const constantInput = document.getElementById("constantInput");
+      const plotButton = document.getElementById("plotButton");
+      const resetButton = document.getElementById("resetButton");
+      const autoButton = document.getElementById("autoButton");
+      const completeButton = document.getElementById("completeButton");
+      const sequenceBox = document.getElementById("sequenceBox");
+      const message = document.getElementById("message");
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const minValue = -10;
+      const maxValue = 10;
+      const maxPoints = 200;
+      const margin = 70;
+      const planeSize = 620;
+      const unit = planeSize / (maxValue - minValue);
+      const planeLeft = margin;
+      const planeTop = margin;
+      const planeRight = planeLeft + planeSize;
+      const planeBottom = planeTop + planeSize;
+      const originX = planeLeft + 10 * unit;
+      const originY = planeTop + 10 * unit;
+
+      let pointLayer;
+      let curveLayer;
+      let activeConstant = null;
+      let pointSequence = [];
+      let plottedCount = 0;
+      let autoTimerId = null;
+      let curveTimerId = null;
+      let pointClearTimerId = null;
+
+      function createSvgElement(tagName, attributes = {}) {
+        const element = document.createElementNS(SVG_NS, tagName);
+        for (const [name, value] of Object.entries(attributes)) {
+          element.setAttribute(name, String(value));
+        }
+        return element;
+      }
+
+      function toSvgX(x) { return originX + x * unit; }
+      function toSvgY(y) { return originY - y * unit; }
+
+      function roundTo(value, digits) {
+        const factor = 10 ** digits;
+        return Math.round((value + Number.EPSILON) * factor) / factor;
+      }
+
+      function formatNumber(value, digits) {
+        if (digits === 0) return String(Math.round(value));
+        return roundTo(value, digits).toFixed(digits);
+      }
+
+      function setMessage(text, type = "") {
+        message.textContent = text;
+        message.className = type ? `message ${type}` : "message";
+      }
+
+      function stopAuto() {
+        if (autoTimerId !== null) {
+          clearInterval(autoTimerId);
+          autoTimerId = null;
+        }
+        autoButton.textContent = "자동";
+      }
+
+      function cancelCurveTimer() {
+        if (curveTimerId !== null) {
+          clearTimeout(curveTimerId);
+          curveTimerId = null;
+        }
+      }
+
+      function cancelPointClearTimer() {
+        if (pointClearTimerId !== null) {
+          clearTimeout(pointClearTimerId);
+          pointClearTimerId = null;
+        }
+      }
+
+      function drawCoordinatePlane() {
+        svg.replaceChildren();
+        const defs = createSvgElement("defs");
+        const arrowMarker = createSvgElement("marker", {
+          id: "axisArrow",
+          markerWidth: 4,
+          markerHeight: 4,
+          refX: 4,
+          refY: 2,
+          orient: "auto",
+          markerUnits: "strokeWidth",
+          viewBox: "0 0 4 4"
+        });
+        arrowMarker.appendChild(createSvgElement("path", {
+          d: "M 0 0 L 4 2 L 0 4 Z",
+          fill: "#111111"
+        }));
+        defs.appendChild(arrowMarker);
+        svg.appendChild(defs);
+
+        svg.appendChild(createSvgElement("rect", {
+          x: planeLeft, y: planeTop, width: planeSize, height: planeSize, fill: "#ffffff"
+        }));
+
+        for (let value = minValue; value <= maxValue; value++) {
+          const x = toSvgX(value);
+          const y = toSvgY(value);
+          svg.appendChild(createSvgElement("line", {
+            x1: x, y1: planeTop, x2: x, y2: planeBottom, class: "grid-line"
+          }));
+          svg.appendChild(createSvgElement("line", {
+            x1: planeLeft, y1: y, x2: planeRight, y2: y, class: "grid-line"
+          }));
+        }
+
+        svg.appendChild(createSvgElement("rect", {
+          x: planeLeft, y: planeTop, width: planeSize, height: planeSize, class: "plane-border"
+        }));
+
+        svg.appendChild(createSvgElement("line", {
+          x1: planeLeft, y1: originY, x2: planeRight, y2: originY,
+          class: "axis", "marker-end": "url(#axisArrow)"
+        }));
+        svg.appendChild(createSvgElement("line", {
+          x1: originX, y1: planeBottom, x2: originX, y2: planeTop,
+          class: "axis", "marker-end": "url(#axisArrow)"
+        }));
+
+        for (let xValue = -9; xValue <= 9; xValue++) {
+          if (xValue === 0) continue;
+          const label = createSvgElement("text", {
+            x: toSvgX(xValue), y: originY + 12, class: "tick-label x-label"
+          });
+          label.textContent = xValue;
+          svg.appendChild(label);
+        }
+
+        for (let yValue = -9; yValue <= 9; yValue++) {
+          if (yValue === 0) continue;
+          const label = createSvgElement("text", {
+            x: originX - 10, y: toSvgY(yValue), class: "tick-label y-label"
+          });
+          label.textContent = yValue;
+          svg.appendChild(label);
+        }
+
+        const originLabel = createSvgElement("text", {
+          x: originX - 8, y: originY + 10, class: "origin-label"
+        });
+        originLabel.textContent = "O";
+        svg.appendChild(originLabel);
+
+        const xAxisName = createSvgElement("text", {
+          x: planeRight - 15, y: originY + 22, class: "axis-name", "text-anchor": "middle"
+        });
+        xAxisName.textContent = "x";
+        svg.appendChild(xAxisName);
+
+        const yAxisName = createSvgElement("text", {
+          x: originX - 18, y: planeTop + 20, class: "axis-name", "text-anchor": "middle"
+        });
+        yAxisName.textContent = "y";
+        svg.appendChild(yAxisName);
+
+        curveLayer = createSvgElement("g", { id: "curveLayer" });
+        svg.appendChild(curveLayer);
+        pointLayer = createSvgElement("g", { id: "pointLayer" });
+        svg.appendChild(pointLayer);
+      }
+
+      function readConstant() {
+        const rawValue = constantInput.value.trim();
+        if (rawValue === "") {
+          setMessage("괄호 안에 −50부터 50까지의 정수를 입력하세요.", "error");
+          constantInput.focus();
+          return null;
+        }
+        const value = Number(rawValue);
+        if (!Number.isInteger(value) || value < -50 || value > 50) {
+          setMessage("−50부터 50까지의 정수만 입력할 수 있습니다.", "error");
+          constantInput.focus();
+          return null;
+        }
+        if (value === 0) {
+          setMessage("a=0이면 y=0이 되어 반비례 관계가 아닙니다. 0이 아닌 수를 입력하세요.", "error");
+          constantInput.focus();
+          return null;
+        }
+        return value;
+      }
+
+      function evenlySelect(values, count) {
+        if (count <= 0 || values.length === 0) return [];
+        if (values.length <= count) return [...values];
+        if (count === 1) return [values[Math.floor(values.length / 2)]];
+
+        const result = [];
+        const usedIndexes = new Set();
+        for (let i = 0; i < count; i++) {
+          const index = Math.round((i * (values.length - 1)) / (count - 1));
+          if (!usedIndexes.has(index)) {
+            usedIndexes.add(index);
+            result.push(values[index]);
+          }
+        }
+        return result;
+      }
+
+      function greatestCommonDivisor(a, b) {
+        let x = Math.abs(Math.trunc(a));
+        let y = Math.abs(Math.trunc(b));
+
+        while (y !== 0) {
+          const remainder = x % y;
+          x = y;
+          y = remainder;
+        }
+
+        return x || 1;
+      }
+
+      function makeFraction(numerator, denominator = 1) {
+        if (denominator === 0) {
+          throw new Error("분모는 0이 될 수 없습니다.");
+        }
+
+        let n = Math.trunc(numerator);
+        let d = Math.trunc(denominator);
+
+        if (d < 0) {
+          n *= -1;
+          d *= -1;
+        }
+
+        const divisor = greatestCommonDivisor(n, d);
+        return {
+          numerator: n / divisor,
+          denominator: d / divisor
+        };
+      }
+
+      function fractionValue(fraction) {
+        return fraction.numerator / fraction.denominator;
+      }
+
+      function negateFraction(fraction) {
+        return {
+          numerator: -fraction.numerator,
+          denominator: fraction.denominator
+        };
+      }
+
+      function buildRationalCandidates(constant, centerX, endX) {
+        const candidates = [];
+        const used = new Set();
+        const maxDenominator = 20;
+
+        for (let denominator = 1; denominator <= maxDenominator; denominator++) {
+          const minNumerator = Math.ceil(centerX * denominator);
+          const maxNumerator = Math.floor(endX * denominator);
+
+          for (
+            let numerator = minNumerator;
+            numerator <= maxNumerator;
+            numerator++
+          ) {
+            const xFraction = makeFraction(numerator, denominator);
+            const key = `${xFraction.numerator}/${xFraction.denominator}`;
+
+            if (used.has(key)) {
+              continue;
+            }
+
+            used.add(key);
+
+            const yFraction = makeFraction(
+              constant * xFraction.denominator,
+              xFraction.numerator
+            );
+
+            const x = fractionValue(xFraction);
+            const y = fractionValue(yFraction);
+
+            if (
+              x < centerX - 1e-10 ||
+              x > endX + 1e-10 ||
+              Math.abs(y) > endX + 1e-10
+            ) {
+              continue;
+            }
+
+            candidates.push({
+              x,
+              y,
+              xFraction,
+              yFraction
+            });
+          }
+        }
+
+        return candidates;
+      }
+
+      function buildPointSequence(constant) {
+        const insideLimit = 9.85;
+        const orbitCount = maxPoints / 4;
+        const absConstant = Math.abs(constant);
+        const centerX = Math.sqrt(absConstant);
+        const endX = insideLimit;
+
+        function sameBranchMirror(point) {
+          if (constant > 0) {
+            return {
+              x: point.y,
+              y: point.x,
+              xFraction: point.yFraction,
+              yFraction: point.xFraction
+            };
+          }
+
+          return {
+            x: -point.y,
+            y: -point.x,
+            xFraction: negateFraction(point.yFraction),
+            yFraction: negateFraction(point.xFraction)
+          };
+        }
+
+        /* 화면상의 곡선 길이를 계산하기 위한 촘촘한 임시 점입니다. */
+        const denseCount = 12000;
+        const dense = [];
+        let cumulativeLength = 0;
+        let previous = null;
+
+        for (let i = 0; i <= denseCount; i++) {
+          const ratio = i / denseCount;
+          const x = centerX + (endX - centerX) * ratio;
+          const y = constant / x;
+
+          if (previous !== null) {
+            cumulativeLength += Math.hypot(
+              x - previous.x,
+              y - previous.y
+            );
+          }
+
+          dense.push({ x, y, length: cumulativeLength });
+          previous = { x, y };
+        }
+
+        const totalLength = cumulativeLength;
+
+        function pointAtArcRatio(ratio) {
+          const targetLength = totalLength * ratio;
+          let low = 0;
+          let high = dense.length - 1;
+
+          while (low < high) {
+            const middle = Math.floor((low + high) / 2);
+
+            if (dense[middle].length < targetLength) {
+              low = middle + 1;
+            } else {
+              high = middle;
+            }
+          }
+
+          const current = dense[low];
+          const before = dense[Math.max(0, low - 1)];
+          const segmentLength = current.length - before.length;
+
+          if (segmentLength <= 1e-12) {
+            return { x: current.x, y: current.y };
+          }
+
+          const localRatio =
+            (targetLength - before.length) / segmentLength;
+
+          const x = before.x + (current.x - before.x) * localRatio;
+          return { x, y: constant / x };
+        }
+
+        /*
+         * 먼저 호의 길이가 같은 50개의 목표 위치를 구합니다.
+         * 실제로 찍는 점은 이 목표 위치와 가장 가까운 유리수 좌표를 골라
+         * x와 y를 모두 정확한 기약분수로 만들게 됩니다.
+         */
+        const targets = [];
+
+        for (let i = 0; i < orbitCount; i++) {
+          const arcRatio = (i + 0.5) / orbitCount;
+          targets.push({
+            ...pointAtArcRatio(arcRatio),
+            arcRatio,
+            isIntegerOrbit: false
+          });
+        }
+
+        const integerTargets = [];
+        const integerKeys = new Set();
+
+        for (let integerX = 1; integerX <= 9; integerX++) {
+          const integerY = constant / integerX;
+
+          if (
+            Math.abs(integerY - Math.round(integerY)) > 1e-10 ||
+            Math.abs(integerY) > 9
+          ) {
+            continue;
+          }
+
+          const representativeX = Math.max(integerX, Math.abs(integerY));
+          const representativeY = constant / representativeX;
+
+          if (Math.abs(representativeX - centerX) < 1e-10) {
+            continue;
+          }
+
+          const key = representativeX.toFixed(8);
+
+          if (!integerKeys.has(key)) {
+            integerKeys.add(key);
+            integerTargets.push({
+              x: representativeX,
+              y: representativeY,
+              xFraction: makeFraction(representativeX),
+              yFraction: makeFraction(representativeY)
+            });
+          }
+        }
+
+        for (const integerPoint of integerTargets) {
+          let nearestIndex = 0;
+          let nearestDistance = Infinity;
+
+          for (let i = 0; i < targets.length; i++) {
+            if (targets[i].isIntegerOrbit) {
+              continue;
+            }
+
+            const distance = Math.hypot(
+              targets[i].x - integerPoint.x,
+              targets[i].y - integerPoint.y
+            );
+
+            if (distance < nearestDistance) {
+              nearestDistance = distance;
+              nearestIndex = i;
+            }
+          }
+
+          targets[nearestIndex] = {
+            ...integerPoint,
+            isIntegerOrbit: true,
+            arcRatio: targets[nearestIndex].arcRatio
+          };
+        }
+
+        const rationalCandidates = buildRationalCandidates(
+          constant,
+          centerX,
+          endX
+        );
+        const usedCandidateKeys = new Set();
+        const representatives = [];
+
+        for (const target of targets) {
+          if (target.isIntegerOrbit) {
+            const key =
+              `${target.xFraction.numerator}/${target.xFraction.denominator}`;
+            usedCandidateKeys.add(key);
+            representatives.push(target);
+            continue;
+          }
+
+          let bestCandidate = null;
+          let bestScore = Infinity;
+
+          for (const candidate of rationalCandidates) {
+            const key =
+              `${candidate.xFraction.numerator}/${candidate.xFraction.denominator}`;
+
+            if (usedCandidateKeys.has(key)) {
+              continue;
+            }
+
+            const distance = Math.hypot(
+              candidate.x - target.x,
+              candidate.y - target.y
+            );
+
+            /* 분모가 작은, 읽기 쉬운 분수를 아주 조금 우선합니다. */
+            const simplicityPenalty =
+              (candidate.xFraction.denominator +
+                candidate.yFraction.denominator) * 0.00004;
+            const score = distance + simplicityPenalty;
+
+            if (score < bestScore) {
+              bestScore = score;
+              bestCandidate = candidate;
+            }
+          }
+
+          if (bestCandidate === null) {
+            continue;
+          }
+
+          const key =
+            `${bestCandidate.xFraction.numerator}/${bestCandidate.xFraction.denominator}`;
+          usedCandidateKeys.add(key);
+          representatives.push({
+            ...bestCandidate,
+            isIntegerOrbit: false,
+            arcRatio: target.arcRatio
+          });
+        }
+
+        representatives.sort((a, b) => {
+          if (a.isIntegerOrbit !== b.isIntegerOrbit) {
+            return a.isIntegerOrbit ? -1 : 1;
+          }
+
+          return a.arcRatio - b.arcRatio;
+        });
+
+        const points = [];
+
+        for (const representative of representatives) {
+          const pointA = {
+            x: representative.x,
+            y: representative.y,
+            xFraction: representative.xFraction,
+            yFraction: representative.yFraction
+          };
+          const pointB = sameBranchMirror(pointA);
+          const pointC = {
+            x: -pointA.x,
+            y: -pointA.y,
+            xFraction: negateFraction(pointA.xFraction),
+            yFraction: negateFraction(pointA.yFraction)
+          };
+          const pointD = {
+            x: -pointB.x,
+            y: -pointB.y,
+            xFraction: negateFraction(pointB.xFraction),
+            yFraction: negateFraction(pointB.yFraction)
+          };
+
+          points.push(pointA, pointB, pointC, pointD);
+        }
+
+        return points.slice(0, maxPoints);
+      }
+
+      function clearGraphContent() {
+        stopAuto();
+        cancelCurveTimer();
+        cancelPointClearTimer();
+        plottedCount = 0;
+        pointLayer.replaceChildren();
+        curveLayer.replaceChildren();
+        sequenceBox.innerHTML = '<div class="sequence-empty">식을 완성한 뒤<br />점 찍기 또는 자동을 눌러주세요.</div>';
+      }
+
+      function prepareSequence() {
+        const constant = readConstant();
+        if (constant === null) return false;
+
+        if (activeConstant !== constant) {
+          activeConstant = constant;
+          pointSequence = buildPointSequence(constant);
+          clearGraphContent();
+          setMessage(`y=${constant}/x 위의 점 ${pointSequence.length}개를 준비했습니다.`, "success");
+        }
+        return true;
+      }
+
+      function createFractionElement(fraction) {
+        if (fraction.denominator === 1) {
+          const integer = document.createElement("span");
+          integer.textContent = String(fraction.numerator);
+          return integer;
+        }
+
+        const wrapper = document.createElement("span");
+        wrapper.className = "compact-fraction";
+
+        const numerator = document.createElement("span");
+        numerator.className = "fraction-num";
+        numerator.textContent = String(fraction.numerator);
+
+        const bar = document.createElement("span");
+        bar.className = "fraction-bar";
+
+        const denominator = document.createElement("span");
+        denominator.className = "fraction-den";
+        denominator.textContent = String(fraction.denominator);
+
+        wrapper.append(numerator, bar, denominator);
+        return wrapper;
+      }
+
+      function appendSequenceItem(point, index) {
+        if (index === 0) {
+          sequenceBox.replaceChildren();
+        }
+
+        const item = document.createElement("div");
+        item.className = "sequence-item";
+
+        const number = document.createElement("span");
+        number.className = "sequence-number";
+        number.textContent = `${index + 1}.`;
+
+        const value = document.createElement("span");
+        value.className = "sequence-value";
+
+        const pair = document.createElement("span");
+        pair.className = "coordinate-pair";
+        pair.append(
+          document.createTextNode("("),
+          createFractionElement(point.xFraction),
+          document.createTextNode(", "),
+          createFractionElement(point.yFraction),
+          document.createTextNode(")")
+        );
+
+        value.appendChild(pair);
+        item.append(number, value);
+        sequenceBox.appendChild(item);
+        sequenceBox.scrollTop = sequenceBox.scrollHeight;
+      }
+
+      function plotNextPoint() {
+        if (!prepareSequence()) return false;
+        if (plottedCount >= pointSequence.length || plottedCount >= maxPoints) {
+          stopAuto();
+          setMessage("최대 200개의 점을 모두 찍었습니다.", "success");
+          return false;
+        }
+
+        const point = pointSequence[plottedCount];
+        pointLayer.appendChild(createSvgElement("circle", {
+          cx: toSvgX(point.x), cy: toSvgY(point.y), r: 4.6, class: "graph-point"
+        }));
+        appendSequenceItem(point, plottedCount);
+        plottedCount += 1;
+        setMessage(`${plottedCount}번째 점을 찍었습니다. 최대 200개까지 표시합니다.`, "success");
+        if (plottedCount >= pointSequence.length) stopAuto();
+        return true;
+      }
+
+      function drawBranch(constant, startX, endX, steps) {
+        let pathData = "";
+        for (let i = 0; i <= steps; i++) {
+          const x = startX + ((endX - startX) * i) / steps;
+          const y = constant / x;
+          if (y < minValue || y > maxValue) continue;
+          const command = pathData === "" ? "M" : "L";
+          pathData += `${command} ${toSvgX(x)} ${toSvgY(y)} `;
+        }
+        if (pathData === "") return;
+
+        const path = createSvgElement("path", { d: pathData.trim(), class: "curve-path" });
+        curveLayer.appendChild(path);
+        const length = path.getTotalLength();
+        path.style.strokeDasharray = String(length);
+        path.style.strokeDashoffset = String(length);
+        path.getBoundingClientRect();
+        path.style.transition = "stroke-dashoffset 1.4s ease";
+        path.style.strokeDashoffset = "0";
+      }
+
+      function drawCurve() {
+        if (activeConstant === null) return;
+        curveLayer.replaceChildren();
+        const boundaryMagnitude = Math.max(Math.abs(activeConstant) / 10, 0.03);
+        if (boundaryMagnitude > 10) {
+          setMessage("이 식의 그래프는 현재 좌표평면 안에 나타나는 부분이 없습니다.", "error");
+          return;
+        }
+        drawBranch(activeConstant, -10, -boundaryMagnitude, 700);
+        drawBranch(activeConstant, boundaryMagnitude, 10, 700);
+        setMessage("200개의 점을 바탕으로 반비례 그래프의 두 곡선을 완성했습니다.", "success");
+      }
+
+      function startAuto() {
+        if (autoTimerId !== null) {
+          stopAuto();
+          setMessage("자동 점 찍기를 잠시 멈췄습니다.");
+          return;
+        }
+        if (!prepareSequence()) return;
+        if (plottedCount >= maxPoints) {
+          setMessage("이미 최대 200개의 점이 표시되어 있습니다.", "success");
+          return;
+        }
+
+        autoButton.textContent = "자동 중지";
+        setMessage("1초마다 점을 하나씩 찍고 순서쌍을 표시합니다.");
+        autoTimerId = setInterval(() => {
+          const didPlot = plotNextPoint();
+          if (!didPlot || plottedCount >= maxPoints) stopAuto();
+        }, 1000);
+      }
+
+      function completeGraph() {
+        if (!prepareSequence()) return;
+        stopAuto();
+        cancelCurveTimer();
+        cancelPointClearTimer();
+        curveLayer.replaceChildren();
+
+        while (plottedCount < pointSequence.length && plottedCount < maxPoints) {
+          const point = pointSequence[plottedCount];
+          pointLayer.appendChild(createSvgElement("circle", {
+            cx: toSvgX(point.x), cy: toSvgY(point.y), r: 4.6, class: "graph-point"
+          }));
+          appendSequenceItem(point, plottedCount);
+          plottedCount += 1;
+        }
+
+        setMessage(`${plottedCount}개의 점을 모두 찍었습니다. 3초 후 곡선을 그립니다.`, "success");
+        curveTimerId = setTimeout(() => {
+          curveTimerId = null;
+          drawCurve();
+          pointClearTimerId = setTimeout(() => {
+            pointClearTimerId = null;
+            pointLayer.replaceChildren();
+            setMessage("점은 사라지고 반비례 그래프의 곡선만 남았습니다.", "success");
+          }, 3000);
+        }, 3000);
+      }
+
+      function resetAll() {
+        stopAuto();
+        cancelCurveTimer();
+        cancelPointClearTimer();
+        activeConstant = null;
+        pointSequence = [];
+        plottedCount = 0;
+        constantInput.value = "";
+        drawCoordinatePlane();
+        sequenceBox.innerHTML = '<div class="sequence-empty">식을 완성한 뒤<br />점 찍기 또는 자동을 눌러주세요.</div>';
+        setMessage("정수 좌표를 먼저 표시한 뒤, 곡선의 길이를 기준으로 점이 고르게 퍼지도록 찍습니다.");
+        constantInput.focus();
+      }
+
+      plotButton.addEventListener("click", plotNextPoint);
+      resetButton.addEventListener("click", resetAll);
+      autoButton.addEventListener("click", startAuto);
+      completeButton.addEventListener("click", completeGraph);
+      constantInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") plotNextPoint();
+      });
+
+      drawCoordinatePlane();
+    })();
+  </script>
+</body>
+</html>
